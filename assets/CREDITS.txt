@@ -4,6 +4,7 @@ RedLine Rush: free work by others used in this game
 - City Drive sports car: based on "Car Concept" by Darmstadt Graphics Group and Unity Fan (Khronos glTF samples), CC BY 4.0, changed
 - Malayalam letters on the shop boards: drawn with Noto Sans Malayalam, SIL Open Font License 1.1
 - Engine: three.js, MIT (see lib/three-LICENSE.txt)
+- Sounds: recordings and engine notes by others, CC0, CC BY 3.0 and CC BY 4.0, full list in snd/CREDITS.txt
 - People: Microsoft Rocketbox avatars, MIT, changed (clothes, size and movement):
 
   Copyright (c) Microsoft Corporation.

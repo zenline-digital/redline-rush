@@ -93,6 +93,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
 .hold.gas{border-color:#7CFF6B;box-shadow:0 0 16px #7CFF6B66}
 .hold.brake{border-color:#ff2a6d;box-shadow:0 0 16px #ff2a6d66}
 .hold.nitro{border-color:#ffd166;box-shadow:0 0 16px #ffd16666}
+#hornBtn{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(92px + clamp(74px,19vw,104px) + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:2px solid #fff;background:rgba(5,6,13,.55);color:#fff;font-weight:900;font-family:inherit;font-size:12px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#hornBtn:active{background:rgba(255,255,255,.35)}.walk #hornBtn{display:none}
 /* results */
 .rlist{margin:12px auto;max-width:380px}
 .row2{display:grid;grid-template-columns:34px 1fr 1fr;gap:8px;padding:9px 10px;border-bottom:1px solid #ffffff18;text-align:left;font-size:15px}
@@ -145,7 +147,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
         <button class="btn cyan" data-city-time="1" id="cityTimeBtn">DAY</button>
       </div>
       <div class="money" style="margin-top:16px">BANK <b id="money"></b></div>
-      <div class="credit">Vehicle models: "Free Low Poly Vehicles Pack" by RgsDev (Sketchfab), CC BY 4.0. City Drive sports car: based on "Car Concept" by Darmstadt Graphics Group and Unity Fan (Khronos glTF samples), CC BY 4.0, changed. People: Microsoft Rocketbox, MIT. Malayalam letters: Noto Sans Malayalam, OFL. Engine: three.js, MIT.</div>
+      <div class="credit">Vehicle models: "Free Low Poly Vehicles Pack" by RgsDev (Sketchfab), CC BY 4.0. City Drive sports car: based on "Car Concept" by Darmstadt Graphics Group and Unity Fan (Khronos glTF samples), CC BY 4.0, changed. People: Microsoft Rocketbox, MIT. Malayalam letters: Noto Sans Malayalam, OFL. Engine: three.js, MIT. Sounds: recordings from Freesound by Corsica_S and JustinBW, CC BY 3.0, and others in the public domain; high engine notes by CryHam (Stunt Rally), CC BY 4.0, changed. Full list in assets/snd/CREDITS.txt.</div>
     </div>
   </section>
 
@@ -196,7 +198,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
       <div class="seg" id="segQ"><button data-q="low">LOW</button><button data-q="high">HIGH</button></div>
       <div class="lbl">GAME LOOK</div>
       <div class="seg" id="segL"><button data-look="low">SMOOTH</button><button data-look="high">FULL</button></div>
-      <div class="lbl">STEERING</div>
+      <div class="lbl">SOUND</div>
+      <div class="seg" id="segN"><button data-sound="on">ON</button><button data-sound="off">OFF</button></div>
+      <div id="lastCode" style="font-size:11px;opacity:.5;margin:6px 0"></div><div class="lbl">STEERING</div>
       <div class="seg" id="segS"><button data-steer="buttons">ON-SCREEN BUTTONS</button><button data-steer="tilt">TILT</button></div>
       <p class="note">Play in landscape (phone sideways) for the best view. Tilt steering works best in landscape.</p>
     </div>
@@ -214,6 +218,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
     <div class="count" id="hCount"></div>
     <div class="banner" id="banner"></div>
     <div class="nitro"><div id="hNitro"></div></div>
+    <button id="hornBtn" aria-label="Horn">HORN</button>
     <div class="speed"><span id="hSpeed">0</span><small>KM/H</small></div>
     <div class="pad left">
       <button class="hold" data-hold="left">◀</button>
@@ -298,6 +303,7 @@ function fmt(t){
 }
 
 /* ===== Renderer ===== */
+const SND = {};        // recorded sounds (sound.js) plug in here
 const REAL = {};       // the realistic street (city-real.js) plugs in here
 let R = null;          // active race
 let LAST = {tid:'szr'};
@@ -306,6 +312,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 $('#gl').appendChild(renderer.domElement);
 function resize(){
+  if (REAL.world && !REAL.broken) return;
   renderer.setPixelRatio(save.settings.quality === 'high' ? Math.min(devicePixelRatio, 2) : 1);
   renderer.setSize(innerWidth, innerHeight);
   showCam.aspect = innerWidth / innerHeight; showCam.updateProjectionMatrix();
@@ -1003,7 +1010,7 @@ function startSiren(){
     const a = audio();
     const o = a.createOscillator(), g = a.createGain();
     o.type = 'triangle';
-    g.gain.value = 0.06;
+    g.gain.value = save.settings.sound === 'off' ? 0 : 0.06;
     o.connect(g); g.connect(a.destination);
     o.start();
     const t = setInterval(() => {
@@ -1474,7 +1481,7 @@ function updateCity(dt){
   updateCityPolice(dt);
   car.mesh.position.set(car.x, 0, car.z);
   car.mesh.rotation.set(0, car.h, 0);
-  if (ENG) ENG.o.frequency.value = 55 + Math.abs(car.v)*2.6;
+  engineSpeed(Math.abs(car.v), INP.gas, 0, false);
   updateCityCam(dt);
   updateCityHud();
 }
@@ -1761,6 +1768,8 @@ function updateWalkers(dt){
 let AC = null, ENG = null;
 function audio(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); return AC; }
 function beep(f, d){
+  if (save.settings.sound === 'off') return;
+  if (SND.ready && (f === 180 || f === 160)){ SND.hit(f === 160); return; }
   try {
     const a = audio(), o = a.createOscillator(), g = a.createGain();
     o.frequency.value = f; g.gain.value = 0.08;
@@ -1768,6 +1777,8 @@ function beep(f, d){
   } catch(e){}
 }
 function startEngine(){
+  if (SND.ready){ try { ENG = SND.start(); return; } catch(e){ console.warn(e); } }
+  if (save.settings.sound === 'off') return;
   try {
     const a = audio();
     ENG = {o: a.createOscillator(), g: a.createGain()};
@@ -1775,8 +1786,14 @@ function startEngine(){
     ENG.o.connect(ENG.g); ENG.g.connect(a.destination); ENG.o.start();
   } catch(e){ ENG = null; }
 }
-function updateEngine(){ if (ENG && R) ENG.o.frequency.value = 55 + R.player.v * 2.6; }
-function stopEngine(){ try { if (ENG) ENG.o.stop(); } catch(e){} ENG = null; }
+function engineSpeed(v, gas, slip, boost){ if (!ENG) return; if (ENG.set) ENG.set(v, gas, slip, boost); else ENG.o.frequency.value = 55 + v * 2.6; }
+function updateEngine(){
+  if (!ENG || !R) return;
+  const p = R.player, run = R.phase === 'race', gas = run ? INP.gas : R.phase === 'count' && (KEY.gas || BTN.gas);
+  const slip = run ? (INP.brake && p.v > 9 ? 0.5 : INP.gas && p.v < 9 && p.v > 0.1 ? 0.35 : Math.abs(INP.steer) > 0.5 && p.v > 24 ? 0.45 : 0) : 0;
+  engineSpeed(p.v, gas, slip, run && INP.nitro && p.nitro > 0.01 && INP.gas);
+}
+function stopEngine(){ try { if (ENG && ENG.o) ENG.o.stop(); } catch(e){} if (SND.ready) SND.stop(); ENG = null; }
 
 /* ===== Screens ===== */
 function refreshMoney(){
@@ -1861,6 +1878,8 @@ function renderSettings(){
   $$('#segL button').forEach(b => b.classList.toggle('on', b.dataset.look === look));
   $$('#segQ button').forEach(b => b.classList.toggle('on', b.dataset.q === save.settings.quality));
   $$('#segS button').forEach(b => b.classList.toggle('on', b.dataset.steer === save.settings.steer));
+  try { const k = JSON.parse(localStorage.getItem('redline.code') || 'null'); $('#lastCode').textContent = 'Version ' + APP_VERSION + (k ? ' · last code ' + k.c + ' ' + k.m : ''); } catch(e){}
+  $$('#segN button').forEach(b => b.classList.toggle('on', b.dataset.sound === (save.settings.sound || 'on')));
 }
 async function enableTilt(){
   try {
@@ -1873,8 +1892,9 @@ async function enableTilt(){
 
 /* ===== Input ===== */
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-go],[data-garage],[data-gtab],[data-stp],[data-st],[data-stc],[data-num],[data-buy],[data-act],[data-set],[data-tmode],[data-start],[data-free],[data-city],[data-city-time],[data-q],[data-look],[data-steer]');
+  const el = e.target.closest('[data-go],[data-garage],[data-gtab],[data-stp],[data-st],[data-stc],[data-num],[data-buy],[data-act],[data-set],[data-tmode],[data-start],[data-free],[data-city],[data-city-time],[data-q],[data-look],[data-sound],[data-steer]');
   if (!el) return;
+  if (el.dataset.sound){ save.settings.sound = el.dataset.sound; persist(); renderSettings(); if (SND.ready) SND.volume(); return; }
   if (el.dataset.go){ showScreen(el.dataset.go); return; }
   if (el.dataset.garage){
     GIDX = (GIDX + Number(el.dataset.garage) + CARS.length) % CARS.length;
@@ -1943,7 +1963,7 @@ requestAnimationFrame(frame);
 addEventListener('real-ready', () => { if (!REAL.waiting && !$('#s-race').classList.contains('on')) showCarSet($('#s-garage').classList.contains('on') ? CARS[GIDX].id : save.car); });
 
 /* ===== New version check: a big button appears when a newer game is online ===== */
-const APP_VERSION = '2026-12-31.3';
+const APP_VERSION = '2027-01-01.3';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
@@ -1962,6 +1982,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 window.addEventListener('pageshow', checkVersion);
 setInterval(checkVersion, 10 * 60 * 1000);
 </script>
+<script type="module" src="sound.js"></script>
 <script type="module" src="city-real.js" onerror="REAL.broken = true; dispatchEvent(new Event('real-ready'))"></script>
 </body>
 </html>

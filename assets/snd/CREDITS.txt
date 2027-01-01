@@ -1,0 +1,17 @@
+RedLine Rush sounds. All were cut into short loops and evened out for this game.
+
+Recordings (freesound.org names)
+- v8-idle, v8-pull: "engine2_idle_loop2" and "engine2_up" by ReadeOnly, public domain (CC0)
+- i4-idle, i4-high: "Renault 19 underhood acceleration" by lovretta, public domain (CC0)
+- i4-mid: "samurai_tailpipe" by Corsica_S, CC BY 3.0
+- bike-idle: "Motorbike Idling" by lmbubec, public domain (CC0)
+- diesel-idle: "Diesel Truck Idling Front" by ibirdfilm, public domain (CC0)
+- moped: "Moped Motor" by JustinBW, CC BY 3.0
+- horn-sport: "car-horn" by krissyeliot; horn-family: "horn" by guitarguy1985; horn-bike: "honk2" by genel, public domain (CC0)
+  (the clips above were taken from the ESC-50 collection by K. J. Piczak)
+- bike-high, diesel-high, skid, crash: from the Automobility project by FoundationGames, made there from "ENGINE~1" by MarlonHJ, "Marine diesel engine" by AugustSandberg, "car park skiding corner" by martian and metal hits by SamsterBirdies, Department64 and qubodup, public domain (CC0)
+
+Made with an engine simulator
+- v8-2 to v8-9, v12-2 to v12-9: by CryHam for Stunt Rally, CC BY 4.0, changed, made with engine-sim by ange-yaghi
+
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
