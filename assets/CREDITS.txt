@@ -5,6 +5,8 @@ RedLine Rush: free work by others used in this game
 - Malayalam letters on the shop boards: drawn with Noto Sans Malayalam, SIL Open Font License 1.1
 - Engine: three.js, MIT (see lib/three-LICENSE.txt)
 - Sounds: recordings and engine notes by others, CC0, CC BY 3.0 and CC BY 4.0, full list in snd/CREDITS.txt
+- Lettering: Inter Display (a small part of the letters), SIL Open Font License 1.1
+- Walking, jogging and running: Microsoft Rocketbox motion capture, MIT (notice below), fitted to our character
 - People: Microsoft Rocketbox avatars, MIT, changed (clothes, size and movement):
 
   Copyright (c) Microsoft Corporation.

@@ -17,5 +17,6 @@ export function buildShow(t) {
 }
 // where the camera stands: the car sits in the free part of the screen
 export function showView(k_ = 1) {
-  const tall = innerHeight > innerWidth * 1.05, gar = document.querySelector('#s-garage').classList.contains('on'); if (tall) return { abs: [0, 1.9, 11.5 * k_, 0, gar ? .1 - 1.85 * k_ + .35 * (1 - k_) : .1, 0] }; const k = Math.min(1.7, innerWidth / innerHeight) / 1.7; return { abs: [gar ? .6 : .4, 1.45, (gar ? 6.7 : 7.6) * k_, (gar ? 1.85 : 3.1) * k * k_, gar ? .75 : .85, 0] };
+  if (document.querySelector('#s-title').classList.contains('on') && VIEW.w > VIEW.h) { const q = Math.min(2.2, VIEW.w / VIEW.h); return { abs: [-.2, 1.02, 7.0 * (k_ + 1) / 2, -2.05 * q / 1.9, .86, 0] }; }
+  const tall = VIEW.h > VIEW.w * 1.05, gar = document.querySelector('#s-garage').classList.contains('on'); if (tall) return { abs: [0, 1.9, 11.5 * k_, 0, gar ? .1 - 1.85 * k_ + .35 * (1 - k_) : .1, 0] }; const k = Math.min(1.7, VIEW.w / VIEW.h) / 1.7; return { abs: [gar ? .6 : .4, 1.45, (gar ? 6.7 : 7.6) * k_, (gar ? 1.85 : 3.1) * k * k_, gar ? .75 : .85, 0] };
 }

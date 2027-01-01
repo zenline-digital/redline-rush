@@ -73,6 +73,7 @@ function horn(v) { const a = AC; if (!v) { if (hornOn) { const h = hornOn; hornO
 Object.assign(SND, { ready: true, SETS, engine: null,
   start() { const a = audio(); wake(); if (SND.engine) SND.engine.stop(); SND.engine = new Engine(a, kindNow()); return SND.engine; },
   stop() { if (SND.engine) SND.engine.stop(); SND.engine = null; quiet(); },
+  soft(h) { const a = audio(), n = Math.floor(a.sampleRate * .32), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let y = 0; const k = .035 + .06 * h; for (let i = 0; i < n; i++) { const t = i / a.sampleRate; y += (Math.random() * 2 - 1 - y) * k; d[i] = y * 2.6 * Math.exp(-t * 17) + Math.sin(6.283 * (62 + 30 * Math.exp(-t * 30)) * t) * .5 * Math.exp(-t * 19); } const s = a.createBufferSource(), g = gain(a, .28 + .42 * h, master(a)); s.buffer = b; s.connect(g); s.start(); },
   hit(big) { const a = audio(); load(a, 'crash').then(b => { const s = a.createBufferSource(), g = gain(a, big ? 1 : .8, master(a)); s.buffer = b; s.playbackRate.value = (big ? .62 : .85) + Math.random() * .2; s.connect(g); s.start(); }).catch(() => {}); return true; },
   horn, around, quiet, volume() { if (out) out.gain.value = on() ? 1 : 0; if (!on()) horn(false); } });
 
