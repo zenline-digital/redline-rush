@@ -122,6 +122,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
 .numrow{display:none;gap:14px;justify-content:center;align-items:center;font-size:24px}.numrow.on{display:flex}.numrow button{width:48px;height:40px;border-radius:12px;border:0;background:#00e5ff;color:#001318;font-size:24px;font-weight:900;cursor:pointer}
 .tabs button{padding:9px 22px}
 @media (min-aspect-ratio:11/10){.gpanel{left:auto;top:52px;bottom:0;width:min(520px,52vw);max-height:none;background:linear-gradient(90deg,rgba(5,6,13,0),rgba(5,6,13,.72) 16%)}}
+/* low sideways screens: every start button in view, and every page can scroll */
+.screen.on:not(.hud){overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.screen>*{flex-shrink:0}#s-garage.on{overflow:hidden}
+#s-track .topbar,#s-settings .topbar{position:sticky;top:0;z-index:2;background:linear-gradient(#05060d 70%,#05060d00)}#s-track .tracks{overflow:visible}
+@media (orientation:landscape) and (max-height:560px){
+.topbar{padding:6px 4px}
+.screen:not(.hud){padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+#s-title.on{flex-direction:row;align-items:center;gap:14px}
+#s-title .hero{flex:0 1 30%;min-width:0;padding:0}#s-title .kicker{font-size:10px;letter-spacing:2px}#s-title .logo{font-size:min(6.6vw,22vh)}
+#s-title .panel{flex:1 1 0;min-width:0;width:auto;max-width:640px;margin:auto;padding:10px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 14px;align-items:center}
+#s-title .menu{display:contents}#s-title .menu .btn{width:100%;max-width:none;min-width:0;padding:0 4px;height:clamp(38px,14vh,54px);font-size:clamp(12px,1.9vw,17px);letter-spacing:1px;white-space:nowrap}
+#s-title [data-city=town]{order:1;grid-column:span 2}#s-title #cityTimeBtn{order:2}#s-title [data-go=track]{order:3}#s-title [data-city="1"]{order:4}#s-title [data-go=garage]{order:5}
+#s-title .lbl{display:none}#s-title #name{order:6;grid-column:span 2;height:40px;padding:0 10px;font-size:16px}#s-title [data-go=settings]{order:7}
+#s-title .money{order:8;grid-column:1/-1;margin:0!important;font-size:13px}#s-title .credit{order:9;grid-column:1/-1;margin:0;font-size:9px;line-height:1.25}
+#s-settings .panel{margin:0 auto 14px!important;padding:8px 16px;width:min(620px,96%)}#s-settings .lbl{margin:8px 0 4px}
+#s-results .panel{margin:auto!important;padding:10px 16px;width:min(620px,96%)}#s-results .rlist{margin:6px auto}#s-results .row2{padding:4px 10px}#s-results .menu{flex-direction:row;margin-top:8px}#s-results .menu .btn{min-width:0;padding:10px 6px;font-size:15px}
+.trk{width:min(620px,100%);padding:8px 16px}.trk p{margin:4px 0;font-size:12px}.trk .btn{margin:2px 4px;padding:10px 22px;font-size:17px}.tracks{padding-top:0}.trk .lbl{display:none}.tname{font-size:20px}.tbest{margin:4px 0}
+#s-results .menu{position:sticky;bottom:0;background:#080a14;padding:6px 0}#s-results .rtitle{font-size:26px}
+.cname{font-size:20px;white-space:nowrap}.stats{margin:6px auto;gap:5px 12px}.st{grid-template-columns:66px 1fr 54px;gap:4px;font-size:10px;letter-spacing:0;text-align:left}.gpanel{padding:8px 12px 18px 30px}.carnav{justify-content:space-between}.arrow{width:42px;height:42px;flex:none}.gpanel .lbl{margin:8px 0 4px}
+}
+/* the keyboard is open: only what fits above it */
+.kb #s-title .hero,.kb #s-title .credit,.kb #s-title .money{display:none}
+@media (orientation:landscape){.kb #s-title .panel{padding:4px 12px;gap:5px 14px;max-width:none}.kb #s-title .menu .btn{height:32px}.kb #s-title #name{order:0;height:34px}.kb #s-title [data-go=settings]{order:0}}
 </style>
 </head>
 <body>
@@ -137,7 +159,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:"T
     </div>
     <div class="panel">
       <div class="lbl">DRIVER NAME</div>
-      <input id="name" class="inp" maxlength="14" placeholder="Enter your name" autocomplete="off">
+      <input id="name" class="inp" maxlength="14" placeholder="Your name (if you like)" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <div class="menu">
         <button class="btn big" data-go="track">RACE</button>
         <button class="btn cyan" data-go="garage">GARAGE</button>
@@ -1801,6 +1823,7 @@ function refreshMoney(){
   $('#gMoney').textContent = save.money.toLocaleString();
 }
 function showScreen(name){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (name !== 'race'){ stopSiren(); resetChaseHud(); if (R){ R = null; stopEngine(); } if (CITY){ CITY = null; stopEngine(); } if (REAL.world && !REAL.world.show){ REAL.stop(); stopEngine(); } }
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
   if (name === 'race' && REAL.world && REAL.world.show) REAL.stop();
@@ -1943,6 +1966,14 @@ $$('[data-hold]').forEach(el => {
   el.addEventListener('lostpointercapture', off);
 });
 $('#name').addEventListener('input', e => { save.name = e.target.value.slice(0, 14); persist(); });
+// the keyboard's tick keeps the name and closes the keyboard; while it is open the page ends above it and scrolls
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); e.target.blur(); } });
+{ const vv = window.visualViewport; let full = innerHeight, wide = innerWidth;
+  const fit = () => { if (innerWidth !== wide){ wide = innerWidth; full = innerHeight; } const typing = document.activeElement === $('#name'); if (!typing) full = innerHeight;
+    const h = vv ? vv.height : innerHeight, hid = Math.max(0, innerHeight - h - (vv ? vv.offsetTop : 0)), kb = typing && full - h > 90;
+    document.documentElement.classList.toggle('kb', kb); $('#s-title').style.bottom = kb && hid > 1 ? hid + 'px' : ''; $('#s-title').style.top = kb && vv ? vv.offsetTop + 'px' : ''; if (!typing && (scrollX || scrollY)) scrollTo(0, 0); };
+  if (vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); } addEventListener('resize', fit);
+  $('#name').addEventListener('focus', () => setTimeout(fit, 250)); $('#name').addEventListener('blur', () => setTimeout(fit, 60)); }
 
 /* ===== Loop ===== */
 showCarSet(save.car);
@@ -1963,7 +1994,7 @@ requestAnimationFrame(frame);
 addEventListener('real-ready', () => { if (!REAL.waiting && !$('#s-race').classList.contains('on')) showCarSet($('#s-garage').classList.contains('on') ? CARS[GIDX].id : save.car); });
 
 /* ===== New version check: a big button appears when a newer game is online ===== */
-const APP_VERSION = '2027-01-01.3';
+const APP_VERSION = '2027-01-01.3b';
 async function checkVersion(){
   try {
     const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
